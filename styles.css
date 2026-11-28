@@ -66,6 +66,242 @@ body {
   gap: 18px;
 }
 
+.app-container[hidden] {
+  display: none !important;
+}
+
+/* PIN Gate / Lock Screen */
+.pin-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(87, 63, 97, 0.12), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(153, 45, 60, 0.08), transparent 45%),
+    radial-gradient(circle at 50% 90%, rgba(80, 100, 60, 0.1), transparent 45%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.pin-gate[hidden] {
+  display: none !important;
+}
+
+.pin-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 50px rgba(33, 29, 42, 0.14);
+  padding: 26px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: relative;
+  overflow: hidden;
+}
+
+.pin-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--palette-purple),
+    var(--palette-slate),
+    var(--palette-crimson),
+    var(--palette-ochre),
+    var(--palette-green),
+    var(--palette-berry)
+  );
+}
+
+.pin-card.shake {
+  animation: pinShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes pinShake {
+  10%, 90% { transform: translateX(-4px); }
+  20%, 80% { transform: translateX(6px); }
+  30%, 50%, 70% { transform: translateX(-8px); }
+  40%, 60% { transform: translateX(8px); }
+}
+
+.pin-card-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pin-lock-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(87, 63, 97, 0.1);
+  color: var(--palette-purple);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(87, 63, 97, 0.2);
+}
+
+.pin-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pin-mode-badge {
+  align-self: flex-start;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-page);
+  color: var(--palette-purple);
+  border: 1px solid var(--border-subtle);
+}
+
+.pin-header h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--palette-slate);
+  letter-spacing: -0.02em;
+}
+
+.pin-subtitle {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.pin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.pin-step-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pin-step-group[hidden] {
+  display: none !important;
+}
+
+.pin-group-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.pin-digits-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.pin-digit-input {
+  width: 100%;
+  height: 54px;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--palette-slate);
+  background: var(--bg-page);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.pin-digit-input:focus {
+  background: var(--bg-surface);
+  border-color: var(--palette-purple);
+  box-shadow: 0 0 0 3px rgba(87, 63, 97, 0.14);
+}
+
+.pin-digit-input.filled {
+  border-color: var(--palette-purple);
+  background: var(--bg-surface);
+}
+
+.pin-error-msg {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--status-missed-text);
+  background: var(--status-missed-bg);
+  border: 1px solid rgba(153, 45, 60, 0.25);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.pin-error-msg[hidden] {
+  display: none !important;
+}
+
+.pin-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.pin-key {
+  height: 44px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pin-key:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.pin-key:active {
+  transform: scale(0.97);
+  background: var(--palette-purple);
+  color: #fff;
+  border-color: var(--palette-purple);
+}
+
+.pin-key.pin-key-action {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.pin-submit-btn {
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 0.9rem;
+}
+
 /* Header */
 .app-header {
   display: flex;

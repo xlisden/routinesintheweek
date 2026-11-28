@@ -10,7 +10,83 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-container">
+  <!-- PIN Lock / Initial Setup Screen -->
+  <div class="pin-gate" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pinGateTitle">
+    <div class="pin-card" id="pinCard">
+      <div class="pin-card-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="swatch s-purple"></span>
+          <span class="swatch s-slate"></span>
+          <span class="swatch s-crimson"></span>
+          <span class="swatch s-ochre"></span>
+          <span class="swatch s-green"></span>
+          <span class="swatch s-berry"></span>
+        </div>
+        <div class="pin-lock-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+      </div>
+
+      <div class="pin-header">
+        <span class="pin-mode-badge" id="pinModeBadge">Primera vez en este navegador</span>
+        <h2 id="pinGateTitle">Configura tu clave de acceso</h2>
+        <p class="pin-subtitle" id="pinGateSubtitle">
+          Elige una clave de <strong>4 dígitos numéricos</strong> para proteger tus rutinas en este navegador.
+        </p>
+      </div>
+
+      <form id="pinGateForm" class="pin-form" novalidate>
+        <!-- Primary 4-digit group -->
+        <div class="pin-step-group">
+          <label class="pin-group-label" id="pinPrimaryLabel" for="pinDigit0">Clave de 4 dígitos</label>
+          <div class="pin-digits-row" id="pinPrimaryRow" role="group" aria-label="Dígitos de la clave">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-digit-input" id="pinDigit0" data-pin-group="primary" data-pin-index="0" autocomplete="off" aria-label="Dígito 1" required />
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-digit-input" id="pinDigit1" data-pin-group="primary" data-pin-index="1" autocomplete="off" aria-label="Dígito 2" required />
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-digit-input" id="pinDigit2" data-pin-group="primary" data-pin-index="2" autocomplete="off" aria-label="Dígito 3" required />
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-digit-input" id="pinDigit3" data-pin-group="primary" data-pin-index="3" autocomplete="off" aria-label="Dígito 4" required />
+          </div>
+        </div>
+
+        <!-- Confirmation 4-digit group (only visible when configuring for the first time) -->
+        <div class="pin-step-group" id="pinConfirmGroup" hidden>
+          <label class="pin-group-label" for="pinConfirmDigit0">Confirma los 4 dígitos</label>
+          <div class="pin-digits-row" id="pinConfirmRow" role="group" aria-label="Confirmar dígitos de la clave">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-digit-input" id="pinConfirmDigit0" data-pin-group="confirm" data-pin-index="0" autocomplete="off" aria-label="Confirmar dígito 1" />
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-digit-input" id="pinConfirmDigit1" data-pin-group="confirm" data-pin-index="1" autocomplete="off" aria-label="Confirmar dígito 2" />
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-digit-input" id="pinConfirmDigit2" data-pin-group="confirm" data-pin-index="2" autocomplete="off" aria-label="Confirmar dígito 3" />
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-digit-input" id="pinConfirmDigit3" data-pin-group="confirm" data-pin-index="3" autocomplete="off" aria-label="Confirmar dígito 4" />
+          </div>
+        </div>
+
+        <p class="pin-error-msg" id="pinErrorMsg" role="alert" hidden></p>
+
+        <!-- On-screen numeric keypad for quick mouse / touch input -->
+        <div class="pin-keypad" aria-label="Teclado numérico">
+          <button type="button" class="pin-key" data-key="1">1</button>
+          <button type="button" class="pin-key" data-key="2">2</button>
+          <button type="button" class="pin-key" data-key="3">3</button>
+          <button type="button" class="pin-key" data-key="4">4</button>
+          <button type="button" class="pin-key" data-key="5">5</button>
+          <button type="button" class="pin-key" data-key="6">6</button>
+          <button type="button" class="pin-key" data-key="7">7</button>
+          <button type="button" class="pin-key" data-key="8">8</button>
+          <button type="button" class="pin-key" data-key="9">9</button>
+          <button type="button" class="pin-key pin-key-action" id="btnPinClear" title="Limpiar dígitos">Borrar</button>
+          <button type="button" class="pin-key" data-key="0">0</button>
+          <button type="button" class="pin-key pin-key-action" id="btnPinBackspace" title="Retroceder un dígito" aria-label="Borrar último dígito">⌫</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary pin-submit-btn" id="btnPinSubmit">
+          Guardar clave y entrar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-container" id="appContainer" hidden aria-hidden="true">
     <!-- Top Header -->
     <header class="app-header">
       <div class="brand">
@@ -77,6 +153,14 @@
             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
           </svg>
           Limpiar todo
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="btnLockApp" title="Bloquear pantalla y pedir clave nuevamente">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          Bloquear
         </button>
 
         <button type="button" class="btn btn-primary" id="btnOpenModal">

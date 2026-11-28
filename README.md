@@ -10,9 +10,13 @@ Esta aplicación está pensada para ayudarte a llevar el control de tus rutinas 
 No necesitas instalar nada ni crear una cuenta:
 1. Abre la carpeta donde está guardada la aplicación.
 2. Haz doble clic sobre el archivo **`index.html`**.
-3. ¡Listo! Se abrirá en tu navegador habitual (Chrome, Edge, Firefox, Safari) y ya puedes empezar a organizar tu semana.
+3. **Configura tu clave de 4 dígitos (solo la primera vez):**
+   - La primera vez que abras la página en un navegador o dispositivo, te pedirá crear y confirmar una **clave de 4 dígitos numéricos**.
+   - Las siguientes veces que entres desde ese mismo navegador, la página recordará que ya tienes una clave configurada y **solo te pedirá ingresarla para desbloquear y mostrar tu contenido** (además, tienes el botón **Bloquear** en la parte superior para volver a ocultar todo cuando quieras).
+   - Si abres la página desde **otro dispositivo o un navegador distinto**, te pedirá configurar una clave nueva para ese navegador.
+4. ¡Listo! Ya puedes empezar a organizar tu semana.
 
-> **Nota importante sobre tus datos:** Todo lo que crees o marques se guarda automáticamente en la memoria de tu navegador. Si cierras la pestaña o apagas la computadora, tus rutinas y tu progreso seguirán ahí cuando vuelvas a abrirla en ese mismo navegador.
+> **Nota importante sobre tus datos:** Tanto tu clave de 4 dígitos como todas las rutinas y tu progreso se guardan automáticamente en la memoria local (`localStorage`) de cada navegador. Si cierras la pestaña o apagas la computadora, todo seguirá ahí cuando vuelvas a abrirla en ese mismo navegador.
 
 ---
 

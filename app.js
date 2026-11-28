@@ -11,6 +11,7 @@
  */
 
 const STORAGE_KEY = 'routines_in_the_night_v4';
+const PIN_STORAGE_KEY = 'routines_in_the_night_pin_v1';
 
 const DAYS = [
   { id: 'mon', label: 'Lunes', short: 'Lun', jsIndex: 1 },
@@ -220,6 +221,33 @@ const historyBody = document.getElementById('historyBody');
 
 const globalProgressText = document.getElementById('globalProgressText');
 const globalProgressFill = document.getElementById('globalProgressFill');
+
+// PIN Lock / Setup Gate Elements
+const pinGateEl = document.getElementById('pinGate');
+const pinCardEl = document.getElementById('pinCard');
+const pinModeBadgeEl = document.getElementById('pinModeBadge');
+const pinGateTitleEl = document.getElementById('pinGateTitle');
+const pinGateSubtitleEl = document.getElementById('pinGateSubtitle');
+const pinGateFormEl = document.getElementById('pinGateForm');
+const pinPrimaryLabelEl = document.getElementById('pinPrimaryLabel');
+const pinConfirmGroupEl = document.getElementById('pinConfirmGroup');
+const pinErrorMsgEl = document.getElementById('pinErrorMsg');
+const btnPinSubmitEl = document.getElementById('btnPinSubmit');
+const btnPinClearEl = document.getElementById('btnPinClear');
+const btnPinBackspaceEl = document.getElementById('btnPinBackspace');
+const btnLockAppEl = document.getElementById('btnLockApp');
+const appContainerEl = document.getElementById('appContainer');
+
+const primaryPinInputs = Array.from(
+  document.querySelectorAll('.pin-digit-input[data-pin-group="primary"]')
+);
+const confirmPinInputs = Array.from(
+  document.querySelectorAll('.pin-digit-input[data-pin-group="confirm"]')
+);
+
+let isPinSetupMode = false;
+let isAppUnlocked = false;
+let activePinInput = primaryPinInputs[0] || null;
 
 function loadState() {
   try {
@@ -1240,5 +1268,310 @@ function renderAll() {
   renderWeeklyBoard();
 }
 
-// Initial boot
-renderAll();
+/* =========================================================
+   4-Digit Numeric PIN Configuration & Access Gate
+   - First time in a browser/device: asks user to configure a 4-digit PIN.
+   - Subsequent visits in a browser with a configured PIN: asks for the PIN to show content.
+   ========================================================= */
+function getStoredPin() {
+  try {
+    const val = localStorage.getItem(PIN_STORAGE_KEY);
+    return val && /^\d{4}$/.test(val) ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredPin(pin) {
+  try {
+    localStorage.setItem(PIN_STORAGE_KEY, pin);
+  } catch (err) {
+    console.error('No se pudo guardar la clave en localStorage:', err);
+  }
+}
+
+function getPinValueFromInputs(inputs) {
+  return inputs.map((inp) => inp.value.trim()).join('');
+}
+
+function clearPinInputs(inputs) {
+  inputs.forEach((inp) => {
+    inp.value = '';
+    inp.classList.remove('filled');
+  });
+}
+
+function showPinError(msg) {
+  pinErrorMsgEl.textContent = msg;
+  pinErrorMsgEl.hidden = false;
+  pinCardEl.classList.remove('shake');
+  void pinCardEl.offsetWidth;
+  pinCardEl.classList.add('shake');
+}
+
+function hidePinError() {
+  pinErrorMsgEl.hidden = true;
+  pinErrorMsgEl.textContent = '';
+}
+
+function openPinGate() {
+  const existingPin = getStoredPin();
+  isPinSetupMode = !existingPin;
+  isAppUnlocked = false;
+
+  appContainerEl.hidden = true;
+  appContainerEl.setAttribute('aria-hidden', 'true');
+  pinGateEl.hidden = false;
+  pinGateEl.setAttribute('aria-hidden', 'false');
+
+  clearPinInputs(primaryPinInputs);
+  clearPinInputs(confirmPinInputs);
+  hidePinError();
+
+  if (isPinSetupMode) {
+    pinModeBadgeEl.textContent = 'Primera vez en este navegador';
+    pinGateTitleEl.textContent = 'Configura tu clave de acceso';
+    pinGateSubtitleEl.innerHTML =
+      'Crea una clave de <strong>4 dígitos numéricos</strong> para proteger tus rutinas en este dispositivo o navegador.';
+    pinPrimaryLabelEl.textContent = 'Nueva clave de 4 dígitos';
+    pinConfirmGroupEl.hidden = false;
+    confirmPinInputs.forEach((inp) => inp.setAttribute('required', 'required'));
+    btnPinSubmitEl.textContent = 'Guardar clave y mostrar contenido';
+  } else {
+    pinModeBadgeEl.textContent = 'Acceso protegido';
+    pinGateTitleEl.textContent = 'Ingresa tu clave';
+    pinGateSubtitleEl.innerHTML =
+      'Escribe tu clave configurada de <strong>4 dígitos numéricos</strong> para desbloquear y ver el contenido.';
+    pinPrimaryLabelEl.textContent = 'Clave de 4 dígitos';
+    pinConfirmGroupEl.hidden = true;
+    confirmPinInputs.forEach((inp) => inp.removeAttribute('required'));
+    btnPinSubmitEl.textContent = 'Desbloquear contenido';
+  }
+
+  activePinInput = primaryPinInputs[0];
+  setTimeout(() => {
+    if (primaryPinInputs[0]) primaryPinInputs[0].focus();
+  }, 40);
+}
+
+function unlockApplication() {
+  isAppUnlocked = true;
+  pinGateEl.hidden = true;
+  pinGateEl.setAttribute('aria-hidden', 'true');
+  appContainerEl.hidden = false;
+  appContainerEl.setAttribute('aria-hidden', 'false');
+  renderAll();
+}
+
+function handlePinSubmit(e) {
+  if (e) e.preventDefault();
+  hidePinError();
+
+  const primaryPin = getPinValueFromInputs(primaryPinInputs);
+  if (!/^\d{4}$/.test(primaryPin)) {
+    showPinError('Debes ingresar exactamente 4 dígitos numéricos (0-9).');
+    const firstEmpty = primaryPinInputs.find((inp) => !/^\d$/.test(inp.value));
+    if (firstEmpty) firstEmpty.focus();
+    return;
+  }
+
+  if (isPinSetupMode) {
+    const confirmPin = getPinValueFromInputs(confirmPinInputs);
+    if (!/^\d{4}$/.test(confirmPin)) {
+      showPinError('Confirma los 4 dígitos numéricos en el segundo campo.');
+      const firstEmptyConfirm = confirmPinInputs.find((inp) => !/^\d$/.test(inp.value));
+      if (firstEmptyConfirm) firstEmptyConfirm.focus();
+      return;
+    }
+
+    if (primaryPin !== confirmPin) {
+      showPinError('Las claves no coinciden. Verifica e inténtalo de nuevo.');
+      clearPinInputs(confirmPinInputs);
+      if (confirmPinInputs[0]) confirmPinInputs[0].focus();
+      return;
+    }
+
+    saveStoredPin(primaryPin);
+    unlockApplication();
+  } else {
+    const storedPin = getStoredPin();
+    if (primaryPin !== storedPin) {
+      showPinError('Clave incorrecta. Inténtalo nuevamente.');
+      clearPinInputs(primaryPinInputs);
+      if (primaryPinInputs[0]) primaryPinInputs[0].focus();
+      return;
+    }
+    unlockApplication();
+  }
+}
+
+function getAllActivePinInputs() {
+  return isPinSetupMode
+    ? [...primaryPinInputs, ...confirmPinInputs]
+    : [...primaryPinInputs];
+}
+
+function wirePinInputsGroup(inputs, isPrimaryGroup) {
+  inputs.forEach((input, idx) => {
+    input.addEventListener('focus', () => {
+      activePinInput = input;
+      input.select();
+    });
+
+    input.addEventListener('input', () => {
+      hidePinError();
+      const digitsOnly = input.value.replace(/\D/g, '');
+      if (!digitsOnly) {
+        input.value = '';
+        input.classList.remove('filled');
+        return;
+      }
+
+      input.value = digitsOnly.slice(-1);
+      input.classList.add('filled');
+
+      if (idx < inputs.length - 1) {
+        inputs[idx + 1].focus();
+      } else if (isPrimaryGroup && isPinSetupMode && confirmPinInputs[0]) {
+        confirmPinInputs[0].focus();
+      } else if (!isPinSetupMode && idx === inputs.length - 1) {
+        const currentPin = getPinValueFromInputs(primaryPinInputs);
+        if (/^\d{4}$/.test(currentPin)) {
+          handlePinSubmit();
+        }
+      }
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace') {
+        hidePinError();
+        if (input.value) {
+          input.value = '';
+          input.classList.remove('filled');
+          e.preventDefault();
+        } else if (idx > 0) {
+          inputs[idx - 1].value = '';
+          inputs[idx - 1].classList.remove('filled');
+          inputs[idx - 1].focus();
+          e.preventDefault();
+        } else if (!isPrimaryGroup && isPinSetupMode) {
+          const lastPrimary = primaryPinInputs[primaryPinInputs.length - 1];
+          if (lastPrimary) {
+            lastPrimary.value = '';
+            lastPrimary.classList.remove('filled');
+            lastPrimary.focus();
+            e.preventDefault();
+          }
+        }
+      } else if (e.key === 'ArrowLeft' && idx > 0) {
+        inputs[idx - 1].focus();
+        e.preventDefault();
+      } else if (e.key === 'ArrowRight' && idx < inputs.length - 1) {
+        inputs[idx + 1].focus();
+        e.preventDefault();
+      } else if (
+        e.key.length === 1 &&
+        !/\d/.test(e.key) &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey
+      ) {
+        e.preventDefault();
+      }
+    });
+
+    input.addEventListener('paste', (e) => {
+      e.preventDefault();
+      hidePinError();
+      const pasted = (e.clipboardData || window.clipboardData)
+        .getData('text')
+        .replace(/\D/g, '');
+      if (!pasted) return;
+
+      for (let i = 0; i < pasted.length && idx + i < inputs.length; i++) {
+        inputs[idx + i].value = pasted[i];
+        inputs[idx + i].classList.add('filled');
+      }
+
+      const nextFocusIdx = Math.min(idx + pasted.length, inputs.length - 1);
+      inputs[nextFocusIdx].focus();
+
+      if (!isPinSetupMode) {
+        const currentPin = getPinValueFromInputs(primaryPinInputs);
+        if (/^\d{4}$/.test(currentPin)) {
+          handlePinSubmit();
+        }
+      }
+    });
+  });
+}
+
+wirePinInputsGroup(primaryPinInputs, true);
+wirePinInputsGroup(confirmPinInputs, false);
+
+// On-screen numeric keypad buttons
+document.querySelectorAll('.pin-key[data-key]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    hidePinError();
+    const digit = btn.getAttribute('data-key');
+    const allInputs = getAllActivePinInputs();
+
+    let targetInput =
+      activePinInput && allInputs.includes(activePinInput) && !activePinInput.value
+        ? activePinInput
+        : allInputs.find((inp) => !inp.value);
+
+    if (!targetInput) {
+      targetInput = activePinInput || allInputs[allInputs.length - 1];
+    }
+
+    if (targetInput) {
+      targetInput.value = digit;
+      targetInput.classList.add('filled');
+      const currentIdx = allInputs.indexOf(targetInput);
+      if (currentIdx !== -1 && currentIdx < allInputs.length - 1) {
+        allInputs[currentIdx + 1].focus();
+      } else {
+        targetInput.focus();
+        if (!isPinSetupMode) {
+          const currentPin = getPinValueFromInputs(primaryPinInputs);
+          if (/^\d{4}$/.test(currentPin)) {
+            handlePinSubmit();
+          }
+        }
+      }
+    }
+  });
+});
+
+btnPinClearEl.addEventListener('click', () => {
+  hidePinError();
+  clearPinInputs(primaryPinInputs);
+  clearPinInputs(confirmPinInputs);
+  if (primaryPinInputs[0]) primaryPinInputs[0].focus();
+});
+
+btnPinBackspaceEl.addEventListener('click', () => {
+  hidePinError();
+  const allInputs = getAllActivePinInputs();
+  const filledInputs = allInputs.filter((inp) => inp.value !== '');
+  if (filledInputs.length > 0) {
+    const lastFilled = filledInputs[filledInputs.length - 1];
+    lastFilled.value = '';
+    lastFilled.classList.remove('filled');
+    lastFilled.focus();
+  } else if (primaryPinInputs[0]) {
+    primaryPinInputs[0].focus();
+  }
+});
+
+pinGateFormEl.addEventListener('submit', handlePinSubmit);
+
+if (btnLockAppEl) {
+  btnLockAppEl.addEventListener('click', () => {
+    openPinGate();
+  });
+}
+
+// Initial boot: Always ask for PIN (or setup on first visit in this browser) before showing content
+openPinGate();
