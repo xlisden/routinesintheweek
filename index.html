@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Routines — Seguimiento Semanal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="swatch s-purple"></span>
+          <span class="swatch s-slate"></span>
+          <span class="swatch s-crimson"></span>
+          <span class="swatch s-ochre"></span>
+          <span class="swatch s-green"></span>
+          <span class="swatch s-berry"></span>
+        </div>
+        <div>
+          <h1>Seguimiento de Rutinas</h1>
+          <p class="subtitle">Organización semanal (Lunes a Domingo), etiquetas e histórico</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Week Navigation -->
+        <div class="week-navigator" aria-label="Navegación por semanas">
+          <button type="button" class="icon-btn nav-btn" id="btnPrevWeek" title="Semana anterior" aria-label="Semana anterior">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div class="week-label-box">
+            <span class="week-caption" id="weekBadge">Semana actual</span>
+            <strong class="week-range" id="weekRangeText">—</strong>
+          </div>
+          <button type="button" class="icon-btn nav-btn" id="btnNextWeek" title="Semana siguiente" aria-label="Semana siguiente">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="btn-today" id="btnGoToday" title="Ir a la semana actual">Hoy</button>
+        </div>
+
+        <div class="global-progress" id="globalProgress" title="Progreso de los días visibles en esta semana">
+          <span class="progress-text" id="globalProgressText">0 / 0 completadas</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="globalProgressFill"></div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-secondary" id="btnOpenTags">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+          </svg>
+          Etiquetas
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="btnOpenHistory">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          Histórico
+        </button>
+
+        <button type="button" class="btn btn-danger-outline" id="btnOpenClearAll" title="Limpiar/borrar todas las rutinas de siempre">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          Limpiar todo
+        </button>
+
+        <button type="button" class="btn btn-primary" id="btnOpenModal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Nueva rutina
+        </button>
+      </div>
+    </header>
+
+    <!-- Day Visibility Bar -->
+    <section class="toolbar" aria-label="Filtro de días de la semana">
+      <div class="toolbar-group">
+        <span class="toolbar-label">Días visibles:</span>
+        <div class="day-toggles" id="dayToggles" role="group" aria-label="Seleccionar qué días ver de lunes a domingo">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="quick-day-links">
+          <button type="button" class="btn-link" id="btnShowAllDays">Todos (L-D)</button>
+          <button type="button" class="btn-link" id="btnShowWeekdays">L-V</button>
+          <button type="button" class="btn-link" id="btnShowWeekend">S-D</button>
+        </div>
+      </div>
+
+      <div class="palette-legend" aria-label="Paleta de colores disponibles">
+        <span class="toolbar-label">Paleta:</span>
+        <span class="legend-chip" style="--chip-color: #573F61">#573F61</span>
+        <span class="legend-chip" style="--chip-color: #2C2836">#2C2836</span>
+        <span class="legend-chip" style="--chip-color: #992D3C">#992D3C</span>
+        <span class="legend-chip" style="--chip-color: #916B2C">#916B2C</span>
+        <span class="legend-chip" style="--chip-color: #50643C">#50643C</span>
+        <span class="legend-chip" style="--chip-color: #8C4256">#8C4256</span>
+      </div>
+    </section>
+
+    <!-- Weekly Board -->
+    <main class="weekly-board" id="weeklyBoard" aria-live="polite">
+      <!-- Day columns rendered by JS -->
+    </main>
+  </div>
+
+  <!-- Create / Edit Routine Modal -->
+  <div class="modal-backdrop" id="routineModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Nueva rutina</h2>
+        <button type="button" class="icon-btn" id="btnCloseModal" aria-label="Cerrar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="routineForm">
+        <input type="hidden" id="routineId" />
+
+        <div class="form-field">
+          <label for="routineName">Nombre de la rutina <span class="req">*</span></label>
+          <input
+            type="text"
+            id="routineName"
+            name="name"
+            placeholder="Ej. Lectura de 30 minutos"
+            maxlength="80"
+            required
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="routineDesc">Descripción</label>
+          <textarea
+            id="routineDesc"
+            name="description"
+            rows="2"
+            maxlength="240"
+            placeholder="Detalles breves, pasos o notas para esta rutina..."
+          ></textarea>
+        </div>
+
+        <div class="form-field">
+          <div class="field-label-row">
+            <span class="field-label">Etiquetas (0 a n)</span>
+            <button type="button" class="inline-manage-link" id="btnManageTagsFromModal">Editar etiquetas</button>
+          </div>
+          <div class="routine-tags-selector" id="routineTagsSelector" role="group" aria-label="Etiquetas de la rutina">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div class="form-field">
+          <span class="field-label">Frecuencia</span>
+          <div class="frequency-selector" role="radiogroup" aria-label="Frecuencia de la rutina">
+            <label class="freq-option">
+              <input type="radio" name="frequency" value="everyday" checked />
+              <span class="freq-card">
+                <strong>Todos los días</strong>
+                <small>Lunes a Domingo</small>
+              </span>
+            </label>
+            <label class="freq-option">
+              <input type="radio" name="frequency" value="specific" />
+              <span class="freq-card">
+                <strong>1 a N días específicos</strong>
+                <small>Elige los días que quieras</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-field" id="specificDaysField" hidden>
+          <div class="field-label-row">
+            <span class="field-label">Selecciona 1 o más días <span class="req">*</span></span>
+            <span class="selection-counter" id="daysCounterText">0 seleccionados</span>
+          </div>
+          <div class="specific-days-picker" id="specificDaysPicker" role="group" aria-label="Días de la rutina">
+            <!-- Rendered by JS (Mon - Sun) -->
+          </div>
+          <p class="form-error" id="daysErrorMsg" hidden>Selecciona al menos 1 día.</p>
+        </div>
+
+        <div class="form-field">
+          <span class="field-label">Color de resaltado lateral</span>
+          <div class="color-picker" id="colorPicker" role="radiogroup" aria-label="Color de resaltado">
+            <label class="color-swatch-option" title="Púrpura (#573F61)">
+              <input type="radio" name="color" value="#573F61" checked />
+              <span class="swatch-box" style="--swatch-bg: #573F61">
+                <span class="swatch-line"></span>
+                <span class="swatch-code">#573F61</span>
+              </span>
+            </label>
+            <label class="color-swatch-option" title="Pizarra (#2C2836)">
+              <input type="radio" name="color" value="#2C2836" />
+              <span class="swatch-box" style="--swatch-bg: #2C2836">
+                <span class="swatch-line"></span>
+                <span class="swatch-code">#2C2836</span>
+              </span>
+            </label>
+            <label class="color-swatch-option" title="Carmesí (#992D3C)">
+              <input type="radio" name="color" value="#992D3C" />
+              <span class="swatch-box" style="--swatch-bg: #992D3C">
+                <span class="swatch-line"></span>
+                <span class="swatch-code">#992D3C</span>
+              </span>
+            </label>
+            <label class="color-swatch-option" title="Ocre (#916B2C)">
+              <input type="radio" name="color" value="#916B2C" />
+              <span class="swatch-box" style="--swatch-bg: #916B2C">
+                <span class="swatch-line"></span>
+                <span class="swatch-code">#916B2C</span>
+              </span>
+            </label>
+            <label class="color-swatch-option" title="Verde Musgo (#50643C)">
+              <input type="radio" name="color" value="#50643C" />
+              <span class="swatch-box" style="--swatch-bg: #50643C">
+                <span class="swatch-line"></span>
+                <span class="swatch-code">#50643C</span>
+              </span>
+            </label>
+            <label class="color-swatch-option" title="Frambuesa (#8C4256)">
+              <input type="radio" name="color" value="#8C4256" />
+              <span class="swatch-box" style="--swatch-bg: #8C4256">
+                <span class="swatch-line"></span>
+                <span class="swatch-code">#8C4256</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveRoutine">Guardar rutina</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tags Management Modal (Editar nombres de etiquetas y su existencia) -->
+  <div class="modal-backdrop" id="tagsModal" aria-hidden="true">
+    <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="tagsModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="tagsModalTitle">Gestión de Etiquetas</h2>
+          <p class="modal-subtitle">Crea, renombra o elimina etiquetas para tus rutinas</p>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseTagsModal" aria-label="Cerrar gestión de etiquetas">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="tags-modal-body">
+        <form id="newTagForm" class="new-tag-form">
+          <input
+            type="text"
+            id="newTagNameInput"
+            placeholder="Nueva etiqueta (ej. Salud, Trabajo, Noche...)"
+            maxlength="32"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Crear</button>
+        </form>
+
+        <div class="tags-manager-list" id="tagsManagerList">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnDoneTagsModal">Listo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Single Routine Options Modal (De ahora en adelante vs General) -->
+  <div class="modal-backdrop" id="deleteModal" aria-hidden="true">
+    <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle">Borrar rutina</h2>
+        <button type="button" class="icon-btn" id="btnCloseDeleteModal" aria-label="Cerrar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="delete-modal-body">
+        <p class="delete-prompt">
+          ¿Cómo deseas borrar la rutina <strong id="deleteRoutineNameLabel"></strong>?
+        </p>
+
+        <div class="delete-options">
+          <button type="button" class="delete-choice-card" id="btnDeleteOnlyThisDay">
+            <div class="delete-choice-title">
+              <span class="choice-icon single-day">1</span>
+              <strong>Solo en ese día</strong>
+            </div>
+            <p class="delete-choice-desc" id="deleteSingleDayDesc">
+              Oculta y borra la rutina únicamente en esta fecha específica, manteniendo los demás días sin cambios.
+            </p>
+          </button>
+
+          <button type="button" class="delete-choice-card" id="btnDeleteForward">
+            <div class="delete-choice-title">
+              <span class="choice-icon forward">→</span>
+              <strong>De ahora en adelante</strong>
+            </div>
+            <p class="delete-choice-desc" id="deleteForwardDesc">
+              Deja de mostrar esta rutina desde esta fecha hacia el futuro, pero conserva su registro en días anteriores del histórico.
+            </p>
+          </button>
+
+          <button type="button" class="delete-choice-card danger" id="btnDeleteGeneral">
+            <div class="delete-choice-title">
+              <span class="choice-icon general">✕</span>
+              <strong>General (Borrar por completo)</strong>
+            </div>
+            <p class="delete-choice-desc">
+              Elimina la rutina permanentemente de todas las semanas y borra todo su histórico pasado y futuro.
+            </p>
+          </button>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelDelete">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear All Routines Forever Modal -->
+  <div class="modal-backdrop" id="clearAllModal" aria-hidden="true">
+    <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="clearAllModalTitle">
+      <div class="modal-header">
+        <h2 id="clearAllModalTitle">Limpiar todas las rutinas</h2>
+        <button type="button" class="icon-btn" id="btnCloseClearAllModal" aria-label="Cerrar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="delete-modal-body">
+        <p class="delete-prompt">
+          ¿Estás seguro de que deseas <strong>borrar todas las rutinas de siempre</strong>?
+        </p>
+        <p class="delete-choice-desc">
+          Esta acción eliminará permanentemente todas las rutinas creadas y todo el histórico de cumplimiento de todas las semanas.
+        </p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelClearAll">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btnConfirmClearAll">Sí, borrar todas las rutinas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal-backdrop" id="historyModal" aria-hidden="true">
+    <div class="modal modal-large" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="historyModalTitle">Histórico de Cumplimiento</h2>
+          <p class="modal-subtitle">Registro diario desde la fecha de inicio de cada rutina</p>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseHistory" aria-label="Cerrar histórico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="history-controls">
+        <div class="history-filter-group">
+          <label for="historyFilterStatus">Estado:</label>
+          <select id="historyFilterStatus">
+            <option value="all">Todas (Cumplidas y No cumplidas)</option>
+            <option value="completed">Solo cumplidas</option>
+            <option value="missed">Solo no cumplidas / pendientes</option>
+          </select>
+        </div>
+
+        <div class="history-filter-group">
+          <label for="historyFilterRoutine">Rutina:</label>
+          <select id="historyFilterRoutine">
+            <option value="all">Todas las rutinas</option>
+          </select>
+        </div>
+
+        <div class="history-stats" id="historyStatsSummary">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div class="history-body" id="historyBody">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
