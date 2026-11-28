@@ -623,6 +623,13 @@ body {
   background: #fff;
 }
 
+.toolbar-right-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .palette-legend {
   display: flex;
   align-items: center;
@@ -1253,6 +1260,49 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.tags-visibility-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.tags-visibility-option:hover {
+  border-color: var(--border-strong);
+}
+
+.tags-visibility-option input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  accent-color: var(--palette-purple);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tags-visibility-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tags-visibility-text strong {
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.tags-visibility-text small {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
 }
 
 .new-tag-form {

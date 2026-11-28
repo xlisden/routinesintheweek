@@ -187,14 +187,27 @@
         </div>
       </div>
 
-      <div class="palette-legend" aria-label="Paleta de colores disponibles">
-        <span class="toolbar-label">Paleta:</span>
-        <span class="legend-chip" style="--chip-color: #573F61">#573F61</span>
-        <span class="legend-chip" style="--chip-color: #2C2836">#2C2836</span>
-        <span class="legend-chip" style="--chip-color: #992D3C">#992D3C</span>
-        <span class="legend-chip" style="--chip-color: #916B2C">#916B2C</span>
-        <span class="legend-chip" style="--chip-color: #50643C">#50643C</span>
-        <span class="legend-chip" style="--chip-color: #8C4256">#8C4256</span>
+      <div class="toolbar-right-group">
+        <button
+          type="button"
+          class="day-pill active"
+          id="btnToggleCardsTags"
+          aria-pressed="true"
+          title="Elegir si ver u ocultar las etiquetas en todas las tarjetas"
+        >
+          <span class="pill-dot"></span>
+          <span id="btnToggleCardsTagsLabel">Ver etiquetas en tarjetas</span>
+        </button>
+
+        <div class="palette-legend" aria-label="Paleta de colores disponibles">
+          <span class="toolbar-label">Paleta:</span>
+          <span class="legend-chip" style="--chip-color: #573F61">#573F61</span>
+          <span class="legend-chip" style="--chip-color: #2C2836">#2C2836</span>
+          <span class="legend-chip" style="--chip-color: #992D3C">#992D3C</span>
+          <span class="legend-chip" style="--chip-color: #916B2C">#916B2C</span>
+          <span class="legend-chip" style="--chip-color: #50643C">#50643C</span>
+          <span class="legend-chip" style="--chip-color: #8C4256">#8C4256</span>
+        </div>
       </div>
     </section>
 
@@ -358,6 +371,14 @@
       </div>
 
       <div class="tags-modal-body">
+        <label class="tags-visibility-option" for="chkShowTagsOnCards">
+          <input type="checkbox" id="chkShowTagsOnCards" checked />
+          <span class="tags-visibility-text">
+            <strong>Mostrar etiquetas en las tarjetas</strong>
+            <small>Activa o desactiva la visualización de etiquetas en todas las tarjetas de manera general</small>
+          </span>
+        </label>
+
         <form id="newTagForm" class="new-tag-form">
           <input
             type="text"

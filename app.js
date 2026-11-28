@@ -87,6 +87,7 @@ function createDefaultState() {
 
   return {
     visibleDays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+    showTagsOnCards: true,
     tags: structuredClone(DEFAULT_TAGS),
     routines: [
       {
@@ -191,6 +192,9 @@ const btnDoneTagsModal = document.getElementById('btnDoneTagsModal');
 const newTagForm = document.getElementById('newTagForm');
 const newTagNameInput = document.getElementById('newTagNameInput');
 const tagsManagerList = document.getElementById('tagsManagerList');
+const btnToggleCardsTags = document.getElementById('btnToggleCardsTags');
+const btnToggleCardsTagsLabel = document.getElementById('btnToggleCardsTagsLabel');
+const chkShowTagsOnCards = document.getElementById('chkShowTagsOnCards');
 
 // Delete Single Routine Modal Elements
 const deleteModal = document.getElementById('deleteModal');
@@ -265,6 +269,9 @@ function loadState() {
     }
     if (!Array.isArray(parsed.tags)) {
       parsed.tags = structuredClone(DEFAULT_TAGS);
+    }
+    if (typeof parsed.showTagsOnCards !== 'boolean') {
+      parsed.showTagsOnCards = true;
     }
     if (!parsed.historyLog || typeof parsed.historyLog !== 'object') {
       parsed.historyLog = {};
@@ -523,9 +530,10 @@ function createRoutineCardElement(routine, day, isChecked) {
   card.className = `routine-card${isChecked ? ' is-completed' : ''}`;
   card.style.setProperty('--routine-color', routine.color || PALETTE[0]);
 
-  const routineTags = getRoutineTagObjects(routine);
+  const showTags = state.showTagsOnCards !== false;
+  const routineTags = showTags ? getRoutineTagObjects(routine) : [];
   const tagsHtml =
-    routineTags.length > 0
+    showTags && routineTags.length > 0
       ? `<span class="routine-tags-row">${routineTags
           .map((t) => `<span class="routine-tag-pill">${escapeHtml(t.name)}</span>`)
           .join('')}</span>`
@@ -633,9 +641,33 @@ function renderRoutineTagsSelector() {
   });
 }
 
+function renderTagsVisibilityControls() {
+  const showTags = state.showTagsOnCards !== false;
+  if (btnToggleCardsTags) {
+    btnToggleCardsTags.classList.toggle('active', showTags);
+    btnToggleCardsTags.setAttribute('aria-pressed', String(showTags));
+  }
+  if (btnToggleCardsTagsLabel) {
+    btnToggleCardsTagsLabel.textContent = showTags
+      ? 'Etiquetas visibles'
+      : 'Etiquetas ocultas';
+  }
+  if (chkShowTagsOnCards) {
+    chkShowTagsOnCards.checked = showTags;
+  }
+}
+
+function setShowTagsOnCards(show) {
+  state.showTagsOnCards = Boolean(show);
+  saveState();
+  renderTagsVisibilityControls();
+  renderWeeklyBoard();
+}
+
 /* Tags Management Modal (Editar nombres de etiquetas y su existencia) */
 function openTagsModal(focusTagId = null) {
   newTagNameInput.value = '';
+  renderTagsVisibilityControls();
   renderTagsManagerList();
   tagsModal.classList.add('open');
   tagsModal.setAttribute('aria-hidden', 'false');
@@ -1274,6 +1306,18 @@ btnManageTagsFromModal.addEventListener('click', () => openTagsModal());
 btnCloseTagsModal.addEventListener('click', closeTagsModal);
 btnDoneTagsModal.addEventListener('click', closeTagsModal);
 
+if (btnToggleCardsTags) {
+  btnToggleCardsTags.addEventListener('click', () => {
+    setShowTagsOnCards(state.showTagsOnCards === false);
+  });
+}
+
+if (chkShowTagsOnCards) {
+  chkShowTagsOnCards.addEventListener('change', () => {
+    setShowTagsOnCards(chkShowTagsOnCards.checked);
+  });
+}
+
 newTagForm.addEventListener('submit', (e) => {
   e.preventDefault();
   createNewTag(newTagNameInput.value);
@@ -1367,6 +1411,7 @@ btnGoToday.addEventListener('click', () => {
 function renderAll() {
   renderWeekHeader();
   renderDayToggles();
+  renderTagsVisibilityControls();
   renderWeeklyBoard();
 }
 
