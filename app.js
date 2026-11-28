@@ -594,6 +594,9 @@ function renderRoutineTagsSelector() {
 
   state.tags.forEach((tag) => {
     const isSelected = selectedRoutineTagIds.includes(tag.id);
+    const chipWrap = document.createElement('div');
+    chipWrap.className = `tag-select-chip-wrap${isSelected ? ' selected' : ''}`;
+
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = `tag-select-chip${isSelected ? ' selected' : ''}`;
@@ -607,20 +610,61 @@ function renderRoutineTagsSelector() {
       }
       renderRoutineTagsSelector();
     });
-    routineTagsSelector.appendChild(chip);
+
+    const editChipBtn = document.createElement('button');
+    editChipBtn.type = 'button';
+    editChipBtn.className = 'tag-chip-edit-btn';
+    editChipBtn.title = `Editar nombre de "${tag.name}"`;
+    editChipBtn.setAttribute('aria-label', `Editar nombre de ${tag.name}`);
+    editChipBtn.innerHTML = `
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+    `;
+    editChipBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openTagsModal(tag.id);
+    });
+
+    chipWrap.appendChild(chip);
+    chipWrap.appendChild(editChipBtn);
+    routineTagsSelector.appendChild(chipWrap);
   });
 }
 
 /* Tags Management Modal (Editar nombres de etiquetas y su existencia) */
-function openTagsModal() {
+function openTagsModal(focusTagId = null) {
   newTagNameInput.value = '';
   renderTagsManagerList();
   tagsModal.classList.add('open');
   tagsModal.setAttribute('aria-hidden', 'false');
-  setTimeout(() => newTagNameInput.focus(), 40);
+  setTimeout(() => {
+    if (focusTagId && typeof focusTagId === 'string') {
+      const targetInput = tagsManagerList.querySelector(
+        `.tag-manager-input[data-tag-id="${focusTagId}"]`
+      );
+      if (targetInput) {
+        targetInput.focus();
+        targetInput.select();
+        return;
+      }
+    }
+    newTagNameInput.focus();
+  }, 40);
 }
 
 function closeTagsModal() {
+  // Commit any pending edits in tag inputs before closing
+  tagsManagerList.querySelectorAll('.tag-manager-input').forEach((inputEl) => {
+    const tagId = inputEl.getAttribute('data-tag-id');
+    const tag = state.tags.find((t) => t.id === tagId);
+    const trimmed = inputEl.value.trim();
+    if (tag && trimmed && trimmed !== tag.name) {
+      tag.name = trimmed;
+    }
+  });
+  saveState();
   tagsModal.classList.remove('open');
   tagsModal.setAttribute('aria-hidden', 'true');
   renderRoutineTagsSelector();
@@ -646,11 +690,21 @@ function renderTagsManagerList() {
       <input
         type="text"
         class="tag-manager-input"
+        data-tag-id="${escapeHtml(tag.id)}"
         value="${escapeHtml(tag.name)}"
         maxlength="32"
-        aria-label="Nombre de etiqueta"
+        aria-label="Editar nombre de etiqueta"
       />
       <span class="tag-usage-badge">${usageCount} ${usageCount === 1 ? 'rutina' : 'rutinas'}</span>
+      <button type="button" class="card-action-btn edit-tag-btn" title="Editar o guardar nombre de etiqueta" aria-label="Editar o guardar nombre de etiqueta">
+        <svg class="icon-pencil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+        <svg class="icon-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </button>
       <button type="button" class="card-action-btn delete" title="Eliminar etiqueta" aria-label="Eliminar etiqueta">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="3 6 5 6 21 6"></polyline>
@@ -660,20 +714,68 @@ function renderTagsManagerList() {
     `;
 
     const inputEl = row.querySelector('.tag-manager-input');
-    const commitRename = () => {
+    const editBtn = row.querySelector('.edit-tag-btn');
+
+    const commitRename = (showFeedback = false) => {
       const trimmed = inputEl.value.trim();
       if (!trimmed) {
         inputEl.value = tag.name;
+        row.classList.remove('is-dirty');
         return;
       }
+      const changed = tag.name !== trimmed;
       tag.name = trimmed;
-      saveState();
-      renderRoutineTagsSelector();
-      renderWeeklyBoard();
+      inputEl.value = trimmed;
+      row.classList.remove('is-dirty');
+      if (changed || showFeedback) {
+        saveState();
+        renderRoutineTagsSelector();
+        renderWeeklyBoard();
+        row.classList.add('is-saved');
+        setTimeout(() => row.classList.remove('is-saved'), 900);
+      }
     };
 
-    inputEl.addEventListener('change', commitRename);
-    inputEl.addEventListener('blur', commitRename);
+    inputEl.addEventListener('input', () => {
+      const trimmed = inputEl.value.trim();
+      if (trimmed && trimmed !== tag.name) {
+        row.classList.add('is-dirty');
+        row.classList.remove('is-saved');
+      } else {
+        row.classList.remove('is-dirty');
+      }
+    });
+
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitRename(true);
+        inputEl.blur();
+      } else if (e.key === 'Escape') {
+        e.stopPropagation();
+        inputEl.value = tag.name;
+        row.classList.remove('is-dirty');
+        inputEl.blur();
+      }
+    });
+
+    inputEl.addEventListener('change', () => commitRename(false));
+    inputEl.addEventListener('blur', () => commitRename(false));
+
+    editBtn.addEventListener('mousedown', (e) => {
+      // Prevent blur before click so we can either focus or save cleanly
+      e.preventDefault();
+    });
+
+    editBtn.addEventListener('click', () => {
+      if (row.classList.contains('is-dirty') || document.activeElement === inputEl) {
+        commitRename(true);
+        inputEl.blur();
+      } else {
+        inputEl.focus();
+        inputEl.select();
+      }
+    });
 
     row.querySelector('.card-action-btn.delete').addEventListener('click', () => {
       deleteTag(tag.id);
@@ -1167,8 +1269,8 @@ routineModal.addEventListener('click', (e) => {
 });
 
 // Tags Management Modal Events
-btnOpenTags.addEventListener('click', openTagsModal);
-btnManageTagsFromModal.addEventListener('click', openTagsModal);
+btnOpenTags.addEventListener('click', () => openTagsModal());
+btnManageTagsFromModal.addEventListener('click', () => openTagsModal());
 btnCloseTagsModal.addEventListener('click', closeTagsModal);
 btnDoneTagsModal.addEventListener('click', closeTagsModal);
 
